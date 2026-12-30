@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FRUTIKADA - Rasca y Gana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins y Fredoka para un estilo fresco y tropical -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para celebrar el premio -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 45%, #52b788 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            /* Evita el scroll accidental al rascar en móviles */
+            overscroll-behavior-y: contain;
+        }
+
+        .font-brand {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animación de entrada suave */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Animación de latido suave para el premio revelado */
+        @keyframes pulseReward {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .animate-reward {
+            animation: pulseReward 2s infinite ease-in-out;
+        }
+
+        /* Contenedor de la tarjeta de rasca */
+        .scratch-container {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 240px;
+            margin: 0 auto;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(255, 255, 255, 0.25);
+            user-select: none;
+            -webkit-user-select: none;
+            background-color: #ffffff;
+        }
+
+        /* Canvas encima del premio */
+        #scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            cursor: pointer;
+            touch-action: none; /* Vital para rascar con el dedo en celulares */
+            transition: opacity 0.6s ease;
+        }
+
+        /* Capa del premio debajo del canvas */
+        #prize-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            background: radial-gradient(circle, #ffffff 0%, #f0fdf4 100%);
+        }
+
+        /* Decoración de hojas de fondo */
+        .bg-shape {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 relative">
+
+    <!-- Elementos decorativos de fondo -->
+    <div class="bg-shape bg-lime-300 opacity-20 w-72 h-72 -top-10 -left-10"></div>
+    <div class="bg-shape bg-emerald-200 opacity-20 w-80 h-80 -bottom-20 -right-10"></div>
+
+    <!-- Tarjeta Principal -->
+    <main class="relative z-10 w-full max-w-md bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl text-center animate-pop-in">
+        
+        <!-- Logo y Marca FRUTIKADA -->
+        <header class="mb-6 flex flex-col items-center">
+            <!-- Ícono SVG de Guanábana / Hoja estilizada -->
+            <div class="w-16 h-16 mb-2 bg-white rounded-full flex items-center justify-center shadow-lg p-2">
+                <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Hojas -->
+                    <path d="M32 14 C32 6, 44 2, 48 6 C46 14, 38 16, 32 14 Z" fill="#16a34a"/>
+                    <path d="M32 14 C32 8, 22 4, 18 8 C20 14, 28 16, 32 14 Z" fill="#22c55e"/>
+                    <!-- Cuerpo de la Guanábana -->
+                    <path d="M32 15 C46 15, 52 28, 49 42 C46 54, 38 58, 32 58 C26 58, 18 54, 15 42 C12 28, 18 15, 32 15 Z" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/>
+                    <!-- Textura suave de la fruta -->
+                    <circle cx="25" cy="28" r="2" fill="#15803d" opacity="0.5"/>
+                    <circle cx="38" cy="26" r="2" fill="#15803d" opacity="0.5"/>
+                    <circle cx="31" cy="36" r="2" fill="#15803d" opacity="0.5"/>
+                    <circle cx="23" cy="42" r="2" fill="#15803d" opacity="0.5"/>
+                    <circle cx="40" cy="40" r="2" fill="#15803d" opacity="0.5"/>
+                    <circle cx="32" cy="48" r="2" fill="#15803d" opacity="0.5"/>
+                </svg>
+            </div>
+            
+            <h1 class="font-brand text-4xl sm:text-5xl font-bold tracking-wider text-white drop-shadow-md">
+                FRUTIKADA
+            </h1>
+            <p class="text-emerald-100 text-xs sm:text-sm font-semibold tracking-widest uppercase mt-1">
+                100% Pulpa de Guanábana
+            </p>
+        </header>
+
+        <!-- Instrucción Dinámica -->
+        <p id="instruction-text" class="text-white text-base sm:text-lg font-medium mb-5 drop-shadow">
+            ¡Rasca la tarjeta con tu dedo para descubrir tu premio!
+        </p>
+
+        <!-- Área del Rasca y Gana -->
+        <div class="scratch-container" id="scratch-box">
+            <!-- Capa del Premio (Oculta debajo) -->
+            <div id="prize-layer">
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-2 bg-emerald-100 px-3 py-1 rounded-full">
+                    ¡Tu premio es!
+                </span>
+                <div id="prize-text" class="font-brand text-2xl sm:text-3xl font-bold text-emerald-900 leading-tight px-2">
+                    <!-- El premio se inyecta con JS -->
+                </div>
+            </div>
+
+            <!-- Capa Rascable (Canvas) -->
+            <canvas id="scratch-canvas"></canvas>
+        </div>
+
+        <!-- Mensaje final que aparece al ganar (Sin botón de volver a jugar) -->
+        <div id="claim-message" class="hidden mt-6 bg-white rounded-2xl p-4 shadow-lg text-emerald-900 animate-pop-in">
+            <p class="font-bold text-base sm:text-lg text-emerald-700 mb-1">
+                🎉 ¡Felicidades!
+            </p>
+            <p class="text-xs sm:text-sm text-gray-600 mb-2">
+                Toma una <strong>captura de pantalla</strong> y presenta este premio junto con tu empaque para reclamarlo.
+            </p>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-3 inline-block">
+                <span class="text-[11px] uppercase text-emerald-600 font-semibold block">Código de validación</span>
+                <span id="validation-code" class="font-mono font-bold text-sm text-emerald-900 tracking-widest">FRU-0000</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-3">
+                *Modo demostración. Al actualizar la página se genera otra tarjeta.
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Pie de página discreto -->
+    <footer class="relative z-10 mt-6 text-emerald-100/80 text-xs text-center">
+        &copy; <span id="year"></span> FRUTIKADA. Todos los derechos reservados.
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Lista exacta de premios solicitados
+        const PRIZES = [
+            "Lleva un producto completamente gratis",
+            "Descuento del 20%",
+            "Adquiere un accesorio exclusivo de la empresa",
+            "Descuento del 50%",
+            "Descuento del 80%"
+        ];
+
+        const STORAGE_KEY_LAST = 'frutikada_last_prize_v2';
+
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const scratchBox = document.getElementById('scratch-box');
+        const prizeTextEl = document.getElementById('prize-text');
+        const instructionText = document.getElementById('instruction-text');
+        const claimMessage = document.getElementById('claim-message');
+        const validationCodeEl = document.getElementById('validation-code');
+
+        let isDrawing = false;
+        let isRevealed = false;
+        let selectedPrize = "";
+        let validationCode = "";
+
+        // Generar código aleatorio corto para el premio
+        function generateValidationCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'FRU-';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // Iniciar una tarjeta nueva cada vez que se abre la página.
+        function init() {
+            let lastPrize = null;
+            try {
+                lastPrize = localStorage.getItem(STORAGE_KEY_LAST);
+            } catch (error) {
+                // El juego sigue funcionando si el almacenamiento está bloqueado.
+            }
+            const availablePrizes = PRIZES.filter(prize => prize !== lastPrize);
+            const randomIndex = Math.floor(Math.random() * availablePrizes.length);
+            selectedPrize = availablePrizes[randomIndex];
+            validationCode = generateValidationCode();
+            try {
+                localStorage.setItem(STORAGE_KEY_LAST, selectedPrize);
+            } catch (error) {
+                // Sin almacenamiento no se puede evitar una repetición entre aperturas.
+            }
+            prizeTextEl.textContent = selectedPrize;
+            validationCodeEl.textContent = validationCode;
+            setupCanvas();
+            attachEvents();
+        }
+
+        // Configurar el tamaño y diseño de la capa gris/dorada rascable
+        function setupCanvas() {
+            const rect = scratchBox.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            // Fondo metálico plateado/verde suave
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#9ca3af');
+            gradient.addColorStop(0.3, '#e5e7eb');
+            gradient.addColorStop(0.6, '#9ca3af');
+            gradient.addColorStop(1, '#d1d5db');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Texto e ícono sobre la capa rascable
+            ctx.fillStyle = '#374151';
+            ctx.font = 'bold 24px "Fredoka", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('✨ RASCA AQUÍ ✨', canvas.width / 2, canvas.height / 2 - 12);
+
+            ctx.fillStyle = '#4b5563';
+            ctx.font = '600 13px "Poppins", sans-serif';
+            ctx.fillText('Desliza tu dedo para ganar', canvas.width / 2, canvas.height / 2 + 22);
+        }
+
+        // Obtener coordenadas exactas de mouse o dedo
+        function getPosition(e) {
+            const rect = canvas.getBoundingClientRect();
+            let clientX, clientY;
+
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        // Función para "borrar" la capa gris
+        function scratch(x, y) {
+            if (isRevealed) return;
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            checkScratchPercentage();
+        }
+
+        // Verificar cuánto porcentaje ha rascado el usuario
+        function checkScratchPercentage() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+            let transparentPixels = 0;
+            const totalPixels = pixels.length / 4;
+
+            // Revisar cada 4to píxel para mejor rendimiento en celulares
+            for (let i = 3; i < pixels.length; i += 16) {
+                if (pixels[i] < 128) {
+                    transparentPixels++;
+                }
+            }
+
+            const sampledTotal = totalPixels / 4;
+            const percentage = (transparentPixels / sampledTotal) * 100;
+
+            // Al rascar más del 40%, se revela todo automáticamente
+            if (percentage > 40) {
+                revealPrize();
+            }
+        }
+
+        // Revelar premio y lanzar confeti
+        function revealPrize() {
+            if (isRevealed) return;
+            isRevealed = true;
+
+            // Desvanecer suavemente la capa restante
+            canvas.style.opacity = '0';
+            setTimeout(() => {
+                canvas.style.display = 'none';
+            }, 600);
+
+            // Actualizar textos y mostrar el cuadro de reclamo
+            instructionText.textContent = "¡Aquí tienes tu premio!";
+            prizeTextEl.classList.add('animate-reward');
+            claimMessage.classList.remove('hidden');
+
+            // Celebración con confeti
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#22c55e', '#4ade80', '#facc15', '#ffffff']
+                });
+            }
+        }
+
+        // Eventos táctiles y de ratón
+        function attachEvents() {
+            // Mouse
+            canvas.addEventListener('mousedown', (e) => {
+                isDrawing = true;
+                const pos = getPosition(e);
+                scratch(pos.x, pos.y);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDrawing) return;
+                const pos = getPosition(e);
+                scratch(pos.x, pos.y);
+            });
+            window.addEventListener('mouseup', () => {
+                isDrawing = false;
+            });
+
+            // Touch (Móviles)
+            canvas.addEventListener('touchstart', (e) => {
+                isDrawing = true;
+                const pos = getPosition(e);
+                scratch(pos.x, pos.y);
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (!isDrawing) return;
+                e.preventDefault(); // Evita que la página se mueva al rascar
+                const pos = getPosition(e);
+                scratch(pos.x, pos.y);
+            }, { passive: false });
+
+            canvas.addEventListener('touchend', () => {
+                isDrawing = false;
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
